@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Panadería CRUD</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background: #f4f4f4;
+            text-align: center;
+        }
+
+        .container{
+            background: white;
+            padding: 20px;
+            margin: 40px auto;
+            width: 500px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+        }
+
+        input{
+            width: 90%;
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button{
+            padding: 10px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background: #ff9800;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover{
+            background: #e68900;
+        }
+
+        table{
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td{
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        th{
+            background: #ff9800;
+            color: white;
+        }
+
+        tr:hover{
+            background: #f1f1f1;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1> Panadería</h1>
+
+    <input id="nombre" placeholder="Nombre del pan">
+    <input id="precio" placeholder="Precio">
+
+    <br>
+
+    <button onclick="crear()">Crear</button>
+    <button onclick="leer()">Ver productos</button>
+
+    <table id="tabla">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+
+let idProducto = "";
+
+function crear(){
+    fetch("/pan",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            nombre:document.getElementById("nombre").value,
+            precio:document.getElementById("precio").value
+        })
+    }).then(()=>leer())
+}
+
+function leer(){
+    fetch("/pan")
+    .then(r=>r.json())
+    .then(data=>{
+        const tbody = document.querySelector("#tabla tbody");
+        tbody.innerHTML = "";
+
+        data.forEach(p => {
+            const fila = `
+                <tr>
+                    <td>${p.nombre}</td>
+                    <td>$${p.precio}</td>
+                    <td>
+                        <button onclick="seleccionar('${p._id}','${p.nombre}','${p.precio}')">Editar</button>
+                        <button onclick="eliminar('${p._id}')">Eliminar</button>
+                    </td>
+                </tr>
+            `;
+            tbody.innerHTML += fila;
+        });
+    })
+}
+
+function seleccionar(id,nombre,precio){
+    idProducto = id;
+    document.getElementById("nombre").value = nombre;
+    document.getElementById("precio").value = precio;
+}
+
+function actualizar(){
+    fetch("/pan/"+idProducto,{
+        method:"PUT",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            nombre:document.getElementById("nombre").value,
+            precio:document.getElementById("precio").value
+        })
+    }).then(()=>leer())
+}
+
+function eliminar(id){
+    fetch("/pan/"+id,{
+        method:"DELETE"
+    }).then(()=>leer())
+}
+
+</script>
+
+</body>
+</html>
